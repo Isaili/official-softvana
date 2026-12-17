@@ -1,0 +1,13 @@
+# Dependencias y compilados
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno (claves de NestJS Observe, etc.)
+.env
+.env.*
+
+# Sistema
+.DS_Store
+*.log

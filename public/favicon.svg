@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Softvana</title>
+  <defs>
+    <linearGradient id="g" x1="6" y1="54" x2="58" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d7bf7" />
+      <stop offset="0.55" stop-color="#5a5cf4" />
+      <stop offset="1" stop-color="#7a45ee" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 13.5H27.5a9.25 9.25 0 0 0 0 18.5h9a9.25 9.25 0 0 1 0 18.5H24" />
+    <path d="M50 11l8 8.5-8 8.5" />
+    <path d="M14 36l-8 8.5 8 8.5" />
+  </g>
+</svg>
