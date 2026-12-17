@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "echo \"Sitio estático: se publica la carpeta public/\"",
+  "outputDirectory": "public",
+  "trailingSlash": true
+}
