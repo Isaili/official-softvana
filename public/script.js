@@ -25,17 +25,6 @@ themeToggle.addEventListener('click', () => {
   }
 });
 
-/* ---------- Selector de idioma (solo estado visual por ahora) ---------- */
-document.querySelectorAll('.lang-switch button').forEach((button, _, all) => {
-  button.addEventListener('click', () => {
-    all.forEach((b) => {
-      const active = b === button;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-  });
-});
-
 /* ---------- Menú móvil ---------- */
 const menuToggle = document.getElementById('menu-toggle');
 const primaryNav = document.getElementById('primary-nav');
@@ -251,10 +240,128 @@ document.querySelectorAll('.marquee-row').forEach((row) => {
 /* ---------- Página "en desarrollo": nombra la sección que se intentó abrir ---------- */
 const wipSection = document.getElementById('wip-section');
 if (wipSection) {
-  const names = { becarios: 'Becarios', contacto: 'Contacto' };
+  const names = { becarios: 'Becarios', contacto: 'Contacto', privacidad: 'Aviso de privacidad' };
   const key = new URLSearchParams(location.search).get('seccion');
   if (key && names[key]) {
-    wipSection.textContent = `La sección de ${names[key]}`;
+    wipSection.textContent = key === 'privacidad' ? `El ${names[key]}` : `La sección de ${names[key]}`;
     document.title = `${names[key]} · En desarrollo — Softvana`;
   }
+}
+
+/* ---------- Formulario de contacto ----------
+   Con clave de Web3Forms: se envía al correo sin salir de la página.
+   Sin clave, o si el servicio falla: el mensaje ya escrito se manda por WhatsApp. */
+const contactForm = document.getElementById('contact-form');
+if (contactForm) {
+  const WHATSAPP = '529611077541';
+  const EMAIL = 'banferisaili@gmail.com';
+  const status = document.getElementById('form-status');
+  const button = contactForm.querySelector('button[type="submit"]');
+  const accessKey = contactForm.elements.access_key.value.trim();
+
+  const composeMessage = (data) =>
+    [
+      'Hola Softvana, les escribo desde su página.',
+      `Nombre: ${data.nombre}`,
+      data.negocio ? `Negocio: ${data.negocio}` : null,
+      `Correo: ${data.email}`,
+      data.telefono ? `Teléfono: ${data.telefono}` : null,
+      `Me interesa: ${data.tipo_de_proyecto}`,
+      '',
+      data.mensaje,
+    ]
+      .filter((line) => line !== null)
+      .join('\n');
+
+  const showStatus = (html, kind) => {
+    status.innerHTML = html;
+    status.dataset.kind = kind;
+  };
+
+  const showFallback = (data, intro) => {
+    const text = composeMessage(data);
+    const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    showStatus(
+      `${intro} <a href="${wa}" target="_blank" rel="noreferrer">Enviar por WhatsApp</a> o <button type="button" class="link-button" data-copy>copiar el mensaje</button> y mandarlo a ${EMAIL}.`,
+      'info',
+    );
+    status.querySelector('[data-copy]').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = 'mensaje copiado ✓';
+      } catch {
+        e.target.textContent = 'no se pudo copiar';
+      }
+    });
+    return wa;
+  };
+
+  // Nombres claros para el correo que llega (Web3Forms usa las claves como títulos)
+  const emailPayload = (data) => ({
+    access_key: data.access_key,
+    subject: `Nuevo proyecto: ${data.nombre}${data.negocio ? ` · ${data.negocio}` : ''}`,
+    from_name: 'Softvana · Página web',
+    Nombre: data.nombre,
+    'Negocio o empresa': data.negocio || '—',
+    email: data.email,
+    'WhatsApp o teléfono': data.telefono || '—',
+    'Qué le interesa': data.tipo_de_proyecto,
+    'Su negocio o idea': data.mensaje,
+  });
+
+  const postJson = async (url, payload, isOk) => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !isOk(result)) {
+      const error = new Error(result.message || 'error');
+      error.status = response.status;
+      throw error;
+    }
+    return result;
+  };
+
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(contactForm));
+    if (data.botcheck) return; // lo llenó un robot
+
+    button.disabled = true;
+    showStatus('Enviando…', 'info');
+    try {
+      let confirmed = false;
+      try {
+        // 1) Nuestro servidor: correo con diseño de Softvana y confirmación al cliente
+        const result = await postJson('/api/contact', data, (r) => r.ok === true);
+        confirmed = result.confirmation === 'sent';
+      } catch (error) {
+        if (error.status === 400) throw error; // datos incompletos: no reintentar
+        // 2) Respaldo: Web3Forms
+        if (!accessKey) throw error;
+        await postJson(contactForm.action, emailPayload(data), (r) => r.success === true);
+      }
+      contactForm.reset();
+      showStatus(
+        confirmed
+          ? '¡Gracias! Recibimos tu mensaje. Te enviamos una confirmación a tu correo y te contactaremos pronto.'
+          : '¡Gracias! Recibimos tu mensaje y te contactaremos pronto.',
+        'ok',
+      );
+    } catch (error) {
+      if (error.status === 400) {
+        showStatus(error.message, 'error');
+      } else {
+        // 3) Último recurso: WhatsApp con el mensaje ya escrito
+        showFallback(data, 'No pudimos enviarlo por correo en este momento.');
+        status.dataset.kind = 'error';
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
 }

@@ -27,24 +27,48 @@ Abre `http://localhost:3000`.
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Inicio: hero, cifras, marcas, tecnología, capacidades, preguntas frecuentes, misión y visión, servicios, sectores, proceso, por qué elegirnos, soluciones y testimonios |
-| `/nosotros/` | Sobre nosotros, fundadores y radar de capacidades |
-| `/en-desarrollo/` | Aviso para secciones pendientes (`?seccion=becarios`, `?seccion=contacto`) |
-| `/api/status` | Estado de la aplicación |
+| `/` | Inicio: hero, cifras, marcas, capacidades, preguntas frecuentes, "Hablemos" y testimonios |
+| `/nosotros/` | Sobre nosotros, fundadores, misión y visión, qué nos hace diferentes |
+| `/servicios/` | Servicios, proceso de trabajo y tecnología |
+| `/soluciones/` | Soluciones 360° |
+| `/sectores/` | Sectores con los que trabajamos |
+| `/proyectos/` | Proyectos terminados (Milenium, Bienes Comunales, Grano y grano) |
+| `/contacto/` | Formulario de contacto y WhatsApp |
+| `/en-desarrollo/` | Aviso para secciones pendientes (`?seccion=becarios`, `?seccion=privacidad`) |
+| `/api/contact` | Envía el formulario por correo con Resend |
+| `/api/status` | Estado de la aplicación (solo local) |
+
+## Formulario de contacto
+
+`POST /api/contact` lo atiende la función de Vercel `api/contact.js` y, en local, `src/contact.controller.ts`.
+Los dos usan `lib/contact-mail.js`, que manda con [Resend](https://resend.com):
+
+1. Un aviso con diseño de Softvana a `CONTACT_TO`, con botones para responder por correo o WhatsApp.
+2. Una confirmación al cliente ("Recibimos tu mensaje"). Sin dominio propio verificado en Resend,
+   solo se puede mandar al correo de la cuenta de Resend, así que a los clientes no les llega todavía.
+
+Si falla, la página intenta con Web3Forms y, al final, ofrece mandar el mensaje por WhatsApp.
+
+Variables de entorno (en local van en `.env`, que no se sube a git; en Vercel, en Settings → Environment Variables):
+
+| Variable | Uso |
+|---|---|
+| `RESEND_API_KEY` | Clave secreta de Resend |
+| `CONTACT_TO` | Correo que recibe los avisos (hoy banferisaili@gmail.com) |
+| `RESEND_FROM` | Remitente; por ahora `onboarding@resend.dev`, después `Softvana <hola@tu-dominio>` |
+| `SITE_URL` | Dirección pública del sitio, para el logo y los enlaces del correo |
 
 ## Pendientes
 
-- Sección de **Contacto**: todos los botones de "Solicitar proyecto", "Cotizar" y "Hablemos" llevan por ahora a `/en-desarrollo/?seccion=contacto`.
-- Sección de **Becarios**.
-- Versión en inglés (el selector ES/EN aún no traduce).
-- Páginas individuales de cada servicio ("Ver servicio").
+- Verificar un dominio propio en Resend para que la confirmación les llegue a los clientes.
+- Sección de **Becarios** y **Aviso de privacidad**.
+- Versión en inglés.
 - Logos reales de los clientes (hoy se muestran como textos tipográficos).
 
 ## Testimonios
 
-Los testimonios del inicio son **borradores** y se muestran con el aviso "Testimonios ilustrativos
-en revisión". Antes de producción, cada cliente debe aprobar su texto exacto; los que no lo aprueben
-se retiran.
+Los testimonios del inicio son **borradores**. Cada cliente debe aprobar su texto exacto; los que no
+lo aprueben se retiran.
 
 ## Créditos
 
