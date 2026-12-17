@@ -337,7 +337,7 @@ if (contactForm) {
       let confirmed = false;
       try {
         // 1) Nuestro servidor: correo con diseño de Softvana y confirmación al cliente
-        const result = await postJson('/api/contact', data, (r) => r.ok === true);
+        const result = await postJson('/api/contact/', data, (r) => r.ok === true);
         confirmed = result.confirmation === 'sent';
       } catch (error) {
         if (error.status === 400) throw error; // datos incompletos: no reintentar
