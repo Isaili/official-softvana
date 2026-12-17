@@ -1,5 +1,7 @@
 # official-softvana
 
+Sitio publicado en **https://www.softvana.site** (Vercel; `softvana.site` redirige a `www`).
+
 Sitio web oficial de **Softvana**, estudio de desarrollo de software de Chiapas, México.
 
 Hecho con **NestJS**, que sirve las páginas estáticas de `public/` (HTML, CSS y JavaScript sin
